@@ -1,16 +1,137 @@
 {
   "schemaVersion": 1,
   "minVersionCode": 0,
-  "updatedAt": "2026-11-28.dev1",
+  "updatedAt": "2026-11-28.dev-test-1",
   "greetingOverride": "",
   "hiddenShelfTitles": [],
   "announcement": {
-    "id": "dev_channel_banner_1",
-    "title": "Spotic Dev Channel Active",
-    "subtitle": "Testing via ota-dev/ safely without affecting public users.",
-    "badge": "DEV",
+    "id": "dev_ota_live_test_2",
+    "title": "Live OTA Test Update Synced!",
+    "subtitle": "Updated home screen, shell bar & HTML5 sheet without reinstalling.",
+    "badge": "OTA OK",
+    "bgHex": "#1A2524",
+    "accentHex": "#00E5A3",
     "dismissible": true,
-    "action": { "type": "navigate", "route": "settings" }
+    "action": {
+      "type": "open_url",
+      "url": "https://raw.githubusercontent.com/adiixtech/spotic-app/main/ota-dev/test_micro.html",
+      "title": "Spotic Dev Micro-Screen",
+      "inAppSheet": true
+    }
   },
-  "sections": []
+  "sections": [
+    {
+      "id": "hero_dev_test",
+      "type": "hero_banner",
+      "placement": "top",
+      "badge": "LIVE HOME SDUI",
+      "title": "Home UI Updated Over-The-Air",
+      "subtitle": "Rendered natively in Compose from ota-dev/sdui_home.json. Public app stays untouched.",
+      "ctaText": "Open Micro-Screen",
+      "bgStartHex": "#0E3B36",
+      "bgEndHex": "#1C1C28",
+      "accentHex": "#00E5A3",
+      "action": {
+        "type": "open_url",
+        "url": "https://raw.githubusercontent.com/adiixtech/spotic-app/main/ota-dev/test_micro.html",
+        "title": "Spotic Dev Micro-Screen",
+        "inAppSheet": true
+      }
+    },
+    {
+      "id": "quick_dev_test",
+      "type": "quick_actions",
+      "placement": "top",
+      "title": "OTA Quick Actions",
+      "items": [
+        {
+          "id": "chip_downloads",
+          "label": "Downloads",
+          "badge": "LOCAL",
+          "accentHex": "#00E5A3",
+          "action": { "type": "navigate", "route": "downloads" }
+        },
+        {
+          "id": "chip_micro",
+          "label": "HTML5 Page",
+          "badge": "WEB",
+          "accentHex": "#00E5A3",
+          "action": {
+            "type": "open_url",
+            "url": "https://raw.githubusercontent.com/adiixtech/spotic-app/main/ota-dev/test_micro.html",
+            "title": "Spotic Dev Micro-Screen",
+            "inAppSheet": true
+          }
+        },
+        {
+          "id": "chip_play",
+          "label": "Play Blinding Lights",
+          "action": {
+            "type": "play_track",
+            "uri": "spotify:track:0VjIjW4GlUZAMYd2vXMi3b",
+            "title": "Blinding Lights"
+          }
+        },
+        {
+          "id": "chip_settings",
+          "label": "Live Settings",
+          "action": { "type": "navigate", "route": "settings" }
+        }
+      ]
+    },
+    {
+      "id": "shelf_dev_curated",
+      "type": "curated_shelf",
+      "placement": "mid",
+      "title": "OTA Test Picks (Dev Only)",
+      "subtitle": "Pushed directly via GitHub without rebuilding APK",
+      "items": [
+        {
+          "id": "card_play_track",
+          "title": "Blinding Lights",
+          "subtitle": "Tap to play track",
+          "coverHex": "#7A1F3D",
+          "badge": "PLAY",
+          "action": {
+            "type": "play_track",
+            "uri": "spotify:track:0VjIjW4GlUZAMYd2vXMi3b",
+            "title": "Blinding Lights"
+          }
+        },
+        {
+          "id": "card_open_playlist",
+          "title": "Today's Top Hits",
+          "subtitle": "Tap to open playlist",
+          "coverHex": "#1D4D4F",
+          "badge": "URI",
+          "action": {
+            "type": "open_uri",
+            "uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",
+            "title": "Today's Top Hits"
+          }
+        },
+        {
+          "id": "card_offline_lib",
+          "title": "Downloaded Songs",
+          "subtitle": "Offline library shortcut",
+          "coverHex": "#243B55",
+          "badge": "OFFLINE",
+          "action": { "type": "navigate", "route": "downloads" }
+        },
+        {
+          "id": "card_micro_page",
+          "title": "Interactive Sheet",
+          "subtitle": "Test HTML5 + SpoticBridge",
+          "coverHex": "#2D235A",
+          "badge": "HTML5",
+          "action": {
+            "type": "open_url",
+            "url": "https://raw.githubusercontent.com/adiixtech/spotic-app/main/ota-dev/test_micro.html",
+            "title": "Spotic Dev Micro-Screen",
+            "inAppSheet": true
+          }
+        }
+      ]
+    }
+  ]
 }
