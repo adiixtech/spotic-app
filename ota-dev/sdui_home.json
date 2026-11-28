@@ -1,81 +1,58 @@
 {
   "schemaVersion": 1,
   "minVersionCode": 0,
-  "updatedAt": "2026-11-28.dev-test-1",
+  "updatedAt": "2026-11-28.dev-festival-replay-1",
   "greetingOverride": "",
   "hiddenShelfTitles": [],
   "announcement": {
-    "id": "dev_ota_live_test_2",
-    "title": "Live OTA Test Update Synced!",
-    "subtitle": "Updated home screen, shell bar & HTML5 sheet without reinstalling.",
-    "badge": "OTA OK",
-    "bgHex": "#1A2524",
-    "accentHex": "#00E5A3",
+    "id": "dev_replay_festive_1",
+    "title": "Festival UI & Sound Replay Active!",
+    "subtitle": "Tap to launch your Spotify-style Replay or open Control Dashboard.",
+    "badge": "REPLAY",
+    "bgHex": "#1F123A",
+    "accentHex": "#FFB300",
     "dismissible": true,
     "action": {
-      "type": "open_url",
-      "url": "https://raw.githubusercontent.com/adiixtech/spotic-app/main/ota-dev/test_micro.html",
-      "title": "Spotic Dev Micro-Screen",
-      "inAppSheet": true
+      "type": "navigate",
+      "route": "replay"
     }
   },
   "sections": [
     {
-      "id": "hero_dev_test",
-      "type": "hero_banner",
-      "placement": "top",
-      "badge": "LIVE HOME SDUI",
-      "title": "Home UI Updated Over-The-Air",
-      "subtitle": "Rendered natively in Compose from ota-dev/sdui_home.json. Public app stays untouched.",
-      "ctaText": "Open Micro-Screen",
-      "bgStartHex": "#0E3B36",
-      "bgEndHex": "#1C1C28",
-      "accentHex": "#00E5A3",
-      "action": {
-        "type": "open_url",
-        "url": "https://raw.githubusercontent.com/adiixtech/spotic-app/main/ota-dev/test_micro.html",
-        "title": "Spotic Dev Micro-Screen",
-        "inAppSheet": true
-      }
-    },
-    {
       "id": "quick_dev_test",
       "type": "quick_actions",
       "placement": "top",
-      "title": "OTA Quick Actions",
+      "title": "Dev Shortcuts",
       "items": [
+        {
+          "id": "chip_replay",
+          "label": "Open Replay",
+          "badge": "2026",
+          "accentHex": "#FFB300",
+          "action": { "type": "navigate", "route": "replay" }
+        },
         {
           "id": "chip_downloads",
           "label": "Downloads",
-          "badge": "LOCAL",
+          "badge": "OFFLINE",
           "accentHex": "#00E5A3",
           "action": { "type": "navigate", "route": "downloads" }
         },
         {
+          "id": "chip_history",
+          "label": "Stats & History",
+          "action": { "type": "navigate", "route": "history" }
+        },
+        {
           "id": "chip_micro",
-          "label": "HTML5 Page",
+          "label": "HTML5 Test",
           "badge": "WEB",
-          "accentHex": "#00E5A3",
           "action": {
             "type": "open_url",
             "url": "https://raw.githubusercontent.com/adiixtech/spotic-app/main/ota-dev/test_micro.html",
             "title": "Spotic Dev Micro-Screen",
             "inAppSheet": true
           }
-        },
-        {
-          "id": "chip_play",
-          "label": "Play Blinding Lights",
-          "action": {
-            "type": "play_track",
-            "uri": "spotify:track:0VjIjW4GlUZAMYd2vXMi3b",
-            "title": "Blinding Lights"
-          }
-        },
-        {
-          "id": "chip_settings",
-          "label": "Live Settings",
-          "action": { "type": "navigate", "route": "settings" }
         }
       ]
     },
@@ -83,13 +60,13 @@
       "id": "shelf_dev_curated",
       "type": "curated_shelf",
       "placement": "mid",
-      "title": "OTA Test Picks (Dev Only)",
-      "subtitle": "Pushed directly via GitHub without rebuilding APK",
+      "title": "Festival Featured Picks (Dev Only)",
+      "subtitle": "Controlled live via Control Dashboard without rebuilding",
       "items": [
         {
           "id": "card_play_track",
           "title": "Blinding Lights",
-          "subtitle": "Tap to play track",
+          "subtitle": "The Weeknd · Tap to play",
           "coverHex": "#7A1F3D",
           "badge": "PLAY",
           "action": {
@@ -101,9 +78,9 @@
         {
           "id": "card_open_playlist",
           "title": "Today's Top Hits",
-          "subtitle": "Tap to open playlist",
+          "subtitle": "Live playlist shortcut",
           "coverHex": "#1D4D4F",
-          "badge": "URI",
+          "badge": "LIST",
           "action": {
             "type": "open_uri",
             "uri": "spotify:playlist:37i9dQZF1DXcBWIGoYBM5M",
@@ -111,25 +88,12 @@
           }
         },
         {
-          "id": "card_offline_lib",
-          "title": "Downloaded Songs",
-          "subtitle": "Offline library shortcut",
-          "coverHex": "#243B55",
-          "badge": "OFFLINE",
-          "action": { "type": "navigate", "route": "downloads" }
-        },
-        {
-          "id": "card_micro_page",
-          "title": "Interactive Sheet",
-          "subtitle": "Test HTML5 + SpoticBridge",
-          "coverHex": "#2D235A",
-          "badge": "HTML5",
-          "action": {
-            "type": "open_url",
-            "url": "https://raw.githubusercontent.com/adiixtech/spotic-app/main/ota-dev/test_micro.html",
-            "title": "Spotic Dev Micro-Screen",
-            "inAppSheet": true
-          }
+          "id": "card_replay_story",
+          "title": "Your Sound Replay",
+          "subtitle": "Interactive 6-slide recap",
+          "coverHex": "#4A148C",
+          "badge": "REPLAY",
+          "action": { "type": "navigate", "route": "replay" }
         }
       ]
     }
