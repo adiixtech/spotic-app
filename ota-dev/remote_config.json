@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "minVersionCode": 0,
-  "updatedAt": "2026-11-28.dev1",
+  "updatedAt": "2026-11-28.dev-test-1",
   "downloads": {
     "enabled": true,
     "showInRows": true,
@@ -14,11 +14,17 @@
     "resolveTimeoutMs": 35000
   },
   "ui": {
-    "accentHex": "",
+    "accentHex": "#00E5A3",
     "canvasEnabled": true,
     "autoPrefetchApkOnWifi": true,
-    "shellNoticeText": "",
-    "shellNoticeBadge": "",
+    "shellNoticeText": "DEV OTA Live — Tap to open HTML5 Micro-Screen",
+    "shellNoticeBadge": "TEST",
+    "shellNoticeAction": {
+      "type": "open_url",
+      "url": "https://raw.githubusercontent.com/adiixtech/spotic-app/main/ota-dev/test_micro.html",
+      "title": "Spotic Dev Micro-Screen",
+      "inAppSheet": true
+    },
     "hiddenSettingsKeys": []
   },
   "hotfix": {
