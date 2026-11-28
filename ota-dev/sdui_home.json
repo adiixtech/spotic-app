@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "minVersionCode": 0,
+  "updatedAt": "2026-11-28.dev1",
+  "greetingOverride": "",
+  "hiddenShelfTitles": [],
+  "announcement": {
+    "id": "dev_channel_banner_1",
+    "title": "Spotic Dev Channel Active",
+    "subtitle": "Testing via ota-dev/ safely without affecting public users.",
+    "badge": "DEV",
+    "dismissible": true,
+    "action": { "type": "navigate", "route": "settings" }
+  },
+  "sections": []
+}
