@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Spotic Control Dashboard — Live OTA, Festivals &amp; Replay</title>
+<style>
+  :root {
+    --bg: #0b0d10;
+    --card: #15181e;
+    --card2: #1c2129;
+    --border: rgba(255,255,255,0.09);
+    --text: #f3f5f8;
+    --muted: #98a2b3;
+    --accent: #1ed760;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, rgba(30,215,96,0.12), transparent 38%), var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; padding: 16px 18px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .brand h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+  .pill {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .6px;
+    padding: 3px 9px; border-radius: 999px; background: var(--accent); color: #000;
+  }
+  .pill.dev { background: #00e5a3; }
+  .pill.prod { background: #f59e0b; }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .card h2 { margin: 0; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+  label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  input, select, textarea {
+    width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 11px; font-size: 13px; font-family: inherit;
+  }
+  input[type="color"] { height: 38px; padding: 3px; cursor: pointer; }
+  textarea { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; min-height: 110px; }
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 13px; cursor: pointer; }
+  .check input { width: auto; }
+  button {
+    border: 0; border-radius: 999px; padding: 9px 15px; font-weight: 700; font-size: 13px;
+    cursor: pointer; background: var(--card2); color: var(--text); border: 1px solid var(--border);
+  }
+  button.primary { background: var(--accent); color: #000; border: 0; }
+  button.warn { background: var(--warn); color: #000; border: 0; }
+  button:hover { opacity: .92; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .preset { font-size: 12px; padding: 7px 12px; border-radius: 999px; }
+  .status {
+    padding: 10px 14px; border-radius: 12px; font-size: 13px; background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border); margin-bottom: 16px;
+  }
+  .status.ok { border-color: rgba(30,215,96,0.45); background: rgba(30,215,96,0.1); }
+  .status.err { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.12); color: #fecaca; }
+  .preview {
+    border-radius: 14px; padding: 14px; border: 1px solid var(--border);
+    background: linear-gradient(160deg, var(--p-start, #12332a), var(--p-end, #0f0f0f));
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <h1>Spotic Live Control Dashboard <span id="chanPill" class="pill dev">OTA-DEV</span></h1>
+      <div class="sub">Push instant UI themes, Festival backdrops, Sound Replay seasons &amp; Home shelves to <code>adiixtech/spotic-app</code></div>
+    </div>
+    <div class="row">
+      <select id="channelSel" style="width:auto;font-weight:700">
+        <option value="ota-dev">Developer Channel (ota-dev/)</option>
+        <option value="ota">Official Public Channel (ota/)</option>
+      </select>
+      <button onclick="loadFromGitHub()">Reload Live</button>
+      <button id="pushBtn" class="primary" onclick="pushToGitHub()">Push Live Update</button>
+    </div>
+  </div>
+
+  <div id="statusBar" class="status">Ready. Click <b>Reload Live</b> or connect your GitHub token below to publish directly from this page.</div>
+
+  <div class="grid">
+    <!-- Auth Card -->
+    <div class="card">
+      <h2>1. GitHub Publishing Token <span class="mono">adiixtech/spotic-app</span></h2>
+      <div class="sub">Stored only in this browser (<code>localStorage</code>). Needs <code>Contents: Read &amp; Write</code> on <code>spotic-app</code> (or classic <code>repo</code> scope). Devices automatically sync on launch, every 30m, and while charging/idle.</div>
+      <label>Personal Access Token (PAT)
+        <input id="ghToken" type="password" placeholder="ghp_... or github_pat_..." />
+      </label>
+      <div class="row">
+        <button onclick="saveToken()">Save Token</button>
+        <button onclick="clearToken()">Clear</button>
+        <a href="https://github.com/settings/tokens/new?scopes=repo&description=Spotic%20OTA%20Dashboard" target="_blank" rel="noreferrer" style="color:var(--accent);font-size:12px;margin-left:auto">Create Token ↗</a>
+      </div>
+      <label class="check"><input id="cfgAutoApk" type="checkbox" checked /> Auto-prefetch APK updates on unmetered Wi-Fi / charging</label>
+      <label class="check"><input id="cfgDownloads" type="checkbox" checked /> Enable offline song downloads in app</label>
+    </div>
+
+    <!-- Festival & Live Theme Card -->
+    <div class="card">
+      <h2>2. Festival &amp; Live UI Theme</h2>
+      <div class="presets">
+        <button class="preset" onclick="applyPreset('normal')">Default Green</button>
+        <button class="preset" onclick="applyPreset('diwali')">🪔 Diwali Lights</button>
+        <button class="preset" onclick="applyPreset('holi')">🎨 Holi Splash</button>
+        <button class="preset" onclick="applyPreset('winter')">❄️ Winter / Xmas</button>
+        <button class="preset" onclick="applyPreset('newyear')">✨ New Year</button>
+      </div>
+      <div class="preview" id="festPreview">
+        <div class="pill" id="prevBadge">FESTIVE</div>
+        <div style="font-size:18px;font-weight:800;margin-top:8px" id="prevGreeting">Good evening</div>
+        <div class="sub" id="prevSub">Accent + hero gradient + particle glow preview</div>
+      </div>
+      <label class="check"><input id="festEnabled" type="checkbox" onchange="renderPreview()" /> Enable Festival Mode (overrides default accent &amp; header gradient)</label>
+      <div class="cols2">
+        <label>Festival Name <input id="festName" placeholder="Diwali Lights" oninput="renderPreview()" /></label>
+        <label>Badge Label <input id="festBadge" placeholder="FESTIVAL EDITION" oninput="renderPreview()" /></label>
+      </div>
+      <div class="cols2">
+        <label>Home Greeting Override <input id="festGreeting" placeholder="Happy Diwali" oninput="renderPreview()" /></label>
+        <label>Ambient Particle Effect
+          <select id="festEffect" onchange="renderPreview()">
+            <option value="">None</option>
+            <option value="diya">Diya / Warm Lanterns</option>
+            <option value="sparkles">Sparkles</option>
+            <option value="confetti">Confetti</option>
+            <option value="snow">Snowflakes</option>
+          </select>
+        </label>
+      </div>
+      <div class="cols2">
+        <label>Accent Hex <input id="festAccent" value="#1ED760" oninput="renderPreview()" /></label>
+        <label>Hero Top Tint Hex <input id="festStart" value="#12332A" oninput="renderPreview()" /></label>
+      </div>
+      <div class="cols2">
+        <label>Schedule Start (ISO date/time) <input id="festFrom" placeholder="2026-11-01T00:00:00Z" /></label>
+        <label>Schedule End (ISO date/time) <input id="festUntil" placeholder="2026-11-30T23:59:59Z" /></label>
+      </div>
+      <label>Optional Hero Backdrop Image URL (HTTPS) <input id="festImage" placeholder="https://raw.githubusercontent.com/adiixtech/spotic-app/main/..." /></label>
+    </div>
+
+    <!-- Replay Season Card -->
+    <div class="card">
+      <h2>3. Sound Replay / Annual Recap Control</h2>
+      <div class="sub">Replay unlocks automatically around 6-month / 12-month milestones and Dec–Jan Wrapped season, or whenever you switch it ON here for all users on this channel.</div>
+      <label class="check"><input id="repEnabled" type="checkbox" /> Surface Replay Banner on Home Screen now</label>
+      <label class="check"><input id="repForce" type="checkbox" /> Force show Replay even on brand-new accounts</label>
+      <div class="cols2">
+        <label>Season Tag <input id="repTag" placeholder="2026 REPLAY" /></label>
+        <label>CTA Button Label <input id="repCta" placeholder="Unwrap Replay" /></label>
+      </div>
+      <label>Banner Headline <input id="repHeadline" placeholder="Your 2026 Sound Replay Is Here" /></label>
+      <label>Banner Subtitle <input id="repSub" placeholder="Top artist, favorite songs, hours &amp; your very first play." /></label>
+      <div class="cols2">
+        <label>Replay Accent Hex <input id="repAccent" placeholder="#E040FB" /></label>
+        <label>Schedule Window End <input id="repUntil" placeholder="2026-12-31T23:59:59Z" /></label>
+      </div>
+    </div>
+
+    <!-- Home Shell Notice & SDUI Announcement -->
+    <div class="card">
+      <h2>4. Live Home Notice, Greeting &amp; Export</h2>
+      <label>Shell Top Notice Text <input id="shellNoticeText" placeholder="Leave blank to hide top bar notice" /></label>
+      <div class="cols2">
+        <label>Notice Badge <input id="shellNoticeBadge" placeholder="LIVE" /></label>
+        <label>General Home Greeting Override <input id="homeGreeting" placeholder="Leave blank for time-based greeting" /></label>
+      </div>
+      <label>SDUI Announcement Title <input id="annTitle" placeholder="Announcement banner title (blank removes banner)" /></label>
+      <label>SDUI Announcement Subtitle <input id="annSub" placeholder="Short subtitle..." /></label>
+      <div class="row">
+        <button onclick="copyJson('cfg')">Copy remote_config.json</button>
+        <button onclick="copyJson('home')">Copy sdui_home.json</button>
+      </div>
+      <label>Live Config Preview (<code>remote_config.json</code>)
+        <textarea id="jsonPreview" readonly></textarea>
+      </label>
+    </div>
+  </div>
+</div>
+
+<script>
+const OWNER = "adiixtech";
+const REPO = "spotic-app";
+let state = { cfg: null, cfgSha: "", home: null, homeSha: "" };
+
+const $ = (id) => document.getElementById(id);
+const chan = () => $("channelSel").value;
+
+function setStatus(msg, cls = "") {
+  const el = $("statusBar");
+  el.className = "status " + cls;
+  el.innerHTML = msg;
+}
+
+function defaultConfig() {
+  return {
+    schemaVersion: 1, minVersionCode: 0, updatedAt: nowTag(),
+    downloads: { enabled: true, showInRows: true, showInMiniPlayer: true, showInNowPlaying: true, showInCollections: true, maxConcurrent: 3, rangeWorkers: 4, chunkBytesKb: 512, resolveTimeoutMs: 35000 },
+    ui: { accentHex: "#1ED760", canvasEnabled: true, autoPrefetchApkOnWifi: true, shellNoticeText: "", shellNoticeBadge: "", hiddenSettingsKeys: [], festival: {}, replay: {} },
+    hotfix: { webRemixVersion: "", pathfinderHashes: {}, ytmClients: {} }
+  };
+}
+
+function defaultHome() {
+  return { schemaVersion: 1, minVersionCode: 0, updatedAt: nowTag(), greetingOverride: "", hiddenShelfTitles: [], sections: [] };
+}
+
+function nowTag() {
+  const d = new Date();
+  return d.toISOString().slice(0,16).replace(/[:T]/g, ".");
+}
+
+function updateChannelBadge() {
+  const c = chan();
+  const pill = $("chanPill");
+  const btn = $("pushBtn");
+  if (c === "ota") {
+    pill.textContent = "OFFICIAL PUBLIC";
+    pill.className = "pill prod";
+    btn.className = "warn";
+    btn.textContent = "Push to OFFICIAL Users";
+  } else {
+    pill.textContent = "OTA-DEV";
+    pill.className = "pill dev";
+    btn.className = "primary";
+    btn.textContent = "Push to Developer";
+  }
+}
+
+function saveToken() {
+  const t = $("ghToken").value.trim();
+  if (!t) return setStatus("Enter a valid GitHub Personal Access Token first.", "err");
+  localStorage.setItem("spotic_gh_pat", t);
+  setStatus("GitHub token saved in this browser.", "ok");
+}
+
+function clearToken() {
+  localStorage.removeItem("spotic_gh_pat");
+  $("ghToken").value = "";
+  setStatus("Cleared token from browser storage.");
+}
+
+async function fetchRepoJson(path) {
+  const token = $("ghToken").value.trim() || localStorage.getItem("spotic_gh_pat") || "";
+  const headers = { "Accept": "application/vnd.github+json" };
+  if (token) headers["Authorization"] = "Bearer " + token;
+  const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}?ref=main&ts=${Date.now()}`;
+  const res = await fetch(apiUrl, { headers });
+  if (!res.ok) throw new Error(`GitHub GET ${path}: HTTP ${res.status}`);
+  const meta = await res.json();
+  const decoded = decodeURIComponent(escape(atob(meta.content.replace(/\n/g, ""))));
+  return { data: JSON.parse(decoded), sha: meta.sha };
+}
+
+async function putRepoJson(path, obj, sha, message) {
+  const token = ($("ghToken").value.trim() || localStorage.getItem("spotic_gh_pat") || "").trim();
+  if (!token) throw new Error("GitHub token missing. Paste your PAT under step 1 and click Save Token.");
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2) + "\n")));
+  const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, {
+    method: "PUT",
+    headers: {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ message, content, sha: sha || undefined, branch: "main" })
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`GitHub PUT ${path}: HTTP ${res.status} — ${errText.slice(0, 140)}`);
+  }
+  return res.json();
+}
+
+async function loadFromGitHub() {
+  updateChannelBadge();
+  setStatus(`Loading live schemas from <b>${chan()}/</b>...`);
+  try {
+    const [cfgRes, homeRes] = await Promise.all([
+      fetchRepoJson(`${chan()}/remote_config.json`),
+      fetchRepoJson(`${chan()}/sdui_home.json`)
+    ]);
+    state = { cfg: cfgRes.data, cfgSha: cfgRes.sha, home: homeRes.data, homeSha: homeRes.sha };
+    populateForm();
+    setStatus(`Loaded live config from <b>${chan()}/</b> (tag: <code>${state.cfg.updatedAt || "none"}</code>).`, "ok");
+  } catch (e) {
+    state = { cfg: defaultConfig(), cfgSha: "", home: defaultHome(), homeSha: "" };
+    populateForm();
+    setStatus(`Could not load from GitHub (${e.message}). Showing defaults.`, "err");
+  }
+}
+
+function populateForm() {
+  const cfg = state.cfg || defaultConfig();
+  const ui = cfg.ui || {};
+  const fest = ui.festival || {};
+  const rep = ui.replay || {};
+  const home = state.home || defaultHome();
+  const ann = home.announcement || {};
+
+  $("cfgAutoApk").checked = ui.autoPrefetchApkOnWifi !== false;
+  $("cfgDownloads").checked = cfg.downloads?.enabled !== false;
+  $("festEnabled").checked = !!fest.enabled;
+  $("festName").value = fest.name || "";
+  $("festBadge").value = fest.badgeText || "";
+  $("festGreeting").value = fest.greetingOverride || "";
+  $("festEffect").value = fest.effect || "";
+  $("festAccent").value = fest.accentHex || ui.accentHex || "#1ED760";
+  $("festStart").value = fest.heroStartHex || "#12332A";
+  $("festFrom").value = fest.activeFrom || "";
+  $("festUntil").value = fest.activeUntil || "";
+  $("festImage").value = fest.backdropImageUrl || "";
+
+  $("repEnabled").checked = !!rep.enabled;
+  $("repForce").checked = !!rep.forceShow;
+  $("repTag").value = rep.seasonTag || "2026 REPLAY";
+  $("repCta").value = rep.ctaLabel || "Unwrap Replay";
+  $("repHeadline").value = rep.headline || "Your 2026 Sound Replay Is Here";
+  $("repSub").value = rep.subtitle || "Top artist, favorite songs, hours & your very first play.";
+  $("repAccent").value = rep.accentHex || "#E040FB";
+  $("repUntil").value = rep.activeUntil || "";
+
+  $("shellNoticeText").value = ui.shellNoticeText || "";
+  $("shellNoticeBadge").value = ui.shellNoticeBadge || "";
+  $("homeGreeting").value = home.greetingOverride || "";
+  $("annTitle").value = ann.title || "";
+  $("annSub").value = ann.subtitle || "";
+  renderPreview();
+}
+
+function buildUpdatedPayloads() {
+  const tag = nowTag();
+  const cfg = JSON.parse(JSON.stringify(state.cfg || defaultConfig()));
+  cfg.updatedAt = tag;
+  cfg.downloads = cfg.downloads || {};
+  cfg.downloads.enabled = $("cfgDownloads").checked;
+  cfg.ui = cfg.ui || {};
+  cfg.ui.autoPrefetchApkOnWifi = $("cfgAutoApk").checked;
+  cfg.ui.shellNoticeText = $("shellNoticeText").value.trim();
+  cfg.ui.shellNoticeBadge = $("shellNoticeBadge").value.trim();
+  if (!$("festEnabled").checked) {
+    cfg.ui.accentHex = $("festAccent").value.trim();
+  }
+  cfg.ui.festival = {
+    id: ($("festName").value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_") || "festival_custom"),
+    enabled: $("festEnabled").checked,
+    name: $("festName").value.trim(),
+    badgeText: $("festBadge").value.trim(),
+    greetingOverride: $("festGreeting").value.trim(),
+    accentHex: $("festAccent").value.trim(),
+    heroStartHex: $("festStart").value.trim(),
+    heroEndHex: "#0F0F0F",
+    backdropImageUrl: $("festImage").value.trim(),
+    effect: $("festEffect").value.trim(),
+    activeFrom: $("festFrom").value.trim(),
+    activeUntil: $("festUntil").value.trim()
+  };
+  cfg.ui.replay = {
+    enabled: $("repEnabled").checked,
+    forceShow: $("repForce").checked,
+    seasonTag: $("repTag").value.trim(),
+    headline: $("repHeadline").value.trim(),
+    subtitle: $("repSub").value.trim(),
+    ctaLabel: $("repCta").value.trim(),
+    accentHex: $("repAccent").value.trim(),
+    activeFrom: "",
+    activeUntil: $("repUntil").value.trim()
+  };
+
+  const home = JSON.parse(JSON.stringify(state.home || defaultHome()));
+  home.updatedAt = tag;
+  home.greetingOverride = $("homeGreeting").value.trim();
+  const annTitle = $("annTitle").value.trim();
+  if (annTitle) {
+    home.announcement = {
+      ...(home.announcement || {}),
+      id: "ann_" + tag.replace(/\./g, "_"),
+      title: annTitle,
+      subtitle: $("annSub").value.trim(),
+      badge: $("shellNoticeBadge").value.trim() || "NEW",
+      accentHex: $("festAccent").value.trim() || "#1ED760",
+      dismissible: true
+    };
+  } else {
+    delete home.announcement;
+  }
+  return { cfg, home };
+}
+
+function renderPreview() {
+  const accent = $("festAccent").value.trim() || "#1ED760";
+  const start = $("festStart").value.trim() || "#12332A";
+  const preview = $("festPreview");
+  preview.style.setProperty("--p-start", start);
+  preview.style.setProperty("--p-end", "#0f0f0f");
+  $("prevBadge").style.background = accent;
+  $("prevBadge").textContent = ($("festBadge").value.trim() || ($("festEnabled").checked ? "FESTIVE" : "STANDARD")).toUpperCase();
+  $("prevGreeting").textContent = $("festGreeting").value.trim() || "Good evening";
+  $("prevSub").textContent = ($("festEnabled").checked ? `Festival active (${$("festName").value || "Custom"}) · Effect: ${$("festEffect").value || "none"}` : "Standard Spotic theme");
+  const { cfg } = buildUpdatedPayloads();
+  $("jsonPreview").value = JSON.stringify(cfg, null, 2);
+}
+
+function applyPreset(name) {
+  const p = {
+    normal:  { en: false, n: "", b: "", g: "", ef: "", ac: "#1ED760", st: "#121212" },
+    diwali:  { en: true, n: "Diwali Lights", b: "FESTIVAL OF LIGHTS", g: "Happy Diwali", ef: "diya", ac: "#FFB300", st: "#4A148C" },
+    holi:    { en: true, n: "Holi Color Drop", b: "HOLI SPECIAL", g: "Happy Holi", ef: "confetti", ac: "#FF4081", st: "#311B92" },
+    winter:  { en: true, n: "Winter Vibes", b: "WINTER EDITION", g: "Season's Greetings", ef: "snow", ac: "#40C4FF", st: "#0B3B49" },
+    newyear: { en: true, n: "New Year Countdown", b: "2027 DROP", g: "Happy New Year", ef: "sparkles", ac: "#FFD54F", st: "#1B0C3B" }
+  }[name];
+  if (!p) return;
+  $("festEnabled").checked = p.en;
+  $("festName").value = p.n;
+  $("festBadge").value = p.b;
+  $("festGreeting").value = p.g;
+  $("festEffect").value = p.ef;
+  $("festAccent").value = p.ac;
+  $("festStart").value = p.st;
+  renderPreview();
+}
+
+async function pushToGitHub() {
+  const c = chan();
+  if (c === "ota" && !confirm("You are pushing to OFFICIAL PUBLIC users (ota/). Continue?")) return;
+  setStatus(`Pushing live update to <b>${c}/</b>...`);
+  try {
+    // Re-read fresh SHAs so rapid pushes never 409 conflict
+    const [freshCfg, freshHome] = await Promise.all([
+      fetchRepoJson(`${c}/remote_config.json`).catch(() => ({ sha: "" })),
+      fetchRepoJson(`${c}/sdui_home.json`).catch(() => ({ sha: "" }))
+    ]);
+    const { cfg, home } = buildUpdatedPayloads();
+    const r1 = await putRepoJson(`${c}/remote_config.json`, cfg, freshCfg.sha, `Dashboard push (${c}): ${cfg.updatedAt}`);
+    const r2 = await putRepoJson(`${c}/sdui_home.json`, home, freshHome.sha, `Dashboard Home SDUI (${c}): ${home.updatedAt}`);
+    state.cfg = cfg; state.cfgSha = r1.content?.sha || "";
+    state.home = home; state.homeSha = r2.content?.sha || "";
+    setStatus(`Pushed live to <b>${c}/</b> at tag <code>${cfg.updatedAt}</code>! Connected phones sync on cold open, every 30m, and automatically on charge/idle.`, "ok");
+  } catch (e) {
+    setStatus(`Push failed: ${e.message}`, "err");
+  }
+}
+
+function copyJson(which) {
+  const { cfg, home } = buildUpdatedPayloads();
+  navigator.clipboard.writeText(JSON.stringify(which === "cfg" ? cfg : home, null, 2));
+  setStatus(`Copied <code>${which === "cfg" ? "remote_config.json" : "sdui_home.json"}</code> to clipboard.`, "ok");
+}
+
+$("channelSel").addEventListener("change", loadFromGitHub);
+$("ghToken").value = localStorage.getItem("spotic_gh_pat") || "";
+loadFromGitHub();
+</script>
+</body>
+</html>
