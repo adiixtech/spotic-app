@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "minVersionCode": 0,
+  "updatedAt": "2026-11-28.dev1",
+  "downloads": {
+    "enabled": true,
+    "showInRows": true,
+    "showInMiniPlayer": true,
+    "showInNowPlaying": true,
+    "showInCollections": true,
+    "maxConcurrent": 3,
+    "rangeWorkers": 4,
+    "chunkBytesKb": 512,
+    "resolveTimeoutMs": 35000
+  },
+  "ui": {
+    "accentHex": "",
+    "canvasEnabled": true,
+    "autoPrefetchApkOnWifi": true,
+    "shellNoticeText": "",
+    "shellNoticeBadge": "",
+    "hiddenSettingsKeys": []
+  },
+  "hotfix": {
+    "webRemixVersion": "",
+    "pathfinderHashes": {},
+    "ytmClients": {}
+  }
+}
