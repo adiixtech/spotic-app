@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "minVersionCode": 0,
-  "updatedAt": "2026-11-28.dev-test-1",
+  "updatedAt": "2026-11-28.dev-festival-replay-1",
   "downloads": {
     "enabled": true,
     "showInRows": true,
@@ -17,15 +17,38 @@
     "accentHex": "#00E5A3",
     "canvasEnabled": true,
     "autoPrefetchApkOnWifi": true,
-    "shellNoticeText": "DEV OTA Live — Tap to open HTML5 Micro-Screen",
-    "shellNoticeBadge": "TEST",
+    "shellNoticeText": "DEV OTA · Festival UI & Sound Replay Live",
+    "shellNoticeBadge": "DEV LIVE",
     "shellNoticeAction": {
-      "type": "open_url",
-      "url": "https://raw.githubusercontent.com/adiixtech/spotic-app/main/ota-dev/test_micro.html",
-      "title": "Spotic Dev Micro-Screen",
-      "inAppSheet": true
+      "type": "navigate",
+      "route": "replay"
     },
-    "hiddenSettingsKeys": []
+    "hiddenSettingsKeys": [],
+    "festival": {
+      "id": "dev_festive_showcase",
+      "enabled": true,
+      "name": "Festive Vibes",
+      "badgeText": "DEV PREVIEW",
+      "greetingOverride": "Celebrate Your Sound",
+      "accentHex": "#FFB300",
+      "heroStartHex": "#3D155F",
+      "heroEndHex": "#0F0F0F",
+      "backdropImageUrl": "",
+      "effect": "sparkles",
+      "activeFrom": "2026-01-01T00:00:00Z",
+      "activeUntil": "2027-12-31T23:59:59Z"
+    },
+    "replay": {
+      "enabled": true,
+      "forceShow": true,
+      "seasonTag": "2026 REPLAY",
+      "headline": "Your Sound Replay Is Ready",
+      "subtitle": "See your hours listened, top favorite songs, #1 artist & very first track.",
+      "ctaLabel": "Open Replay",
+      "accentHex": "#FFB300",
+      "activeFrom": "",
+      "activeUntil": ""
+    }
   },
   "hotfix": {
     "webRemixVersion": "",
