@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "minVersionCode": 0,
-  "updatedAt": "2026-11-28.1",
+  "updatedAt": "2026-11-28.default-2",
   "downloads": {
     "enabled": true,
     "showInRows": true,
@@ -19,7 +19,32 @@
     "autoPrefetchApkOnWifi": true,
     "shellNoticeText": "",
     "shellNoticeBadge": "",
-    "hiddenSettingsKeys": []
+    "hiddenSettingsKeys": [],
+    "festival": {
+      "id": "",
+      "enabled": false,
+      "name": "",
+      "badgeText": "",
+      "greetingOverride": "",
+      "accentHex": "",
+      "heroStartHex": "",
+      "heroEndHex": "",
+      "backdropImageUrl": "",
+      "effect": "",
+      "activeFrom": "",
+      "activeUntil": ""
+    },
+    "replay": {
+      "enabled": false,
+      "forceShow": false,
+      "seasonTag": "",
+      "headline": "",
+      "subtitle": "",
+      "ctaLabel": "",
+      "accentHex": "",
+      "activeFrom": "",
+      "activeUntil": ""
+    }
   },
   "hotfix": {
     "webRemixVersion": "",
