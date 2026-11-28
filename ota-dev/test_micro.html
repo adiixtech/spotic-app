@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotic Dev Micro-Screen</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 18px; background: #121212; color: #ffffff; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #00E5A3; color: #000; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; }
+    h1 { margin: 12px 0 6px; font-size: 22px; line-height: 1.25; }
+    p { margin: 0 0 16px; color: #b3b3b3; font-size: 13px; line-height: 1.45; }
+    .card { background: #1e1e24; border: 1px solid rgba(0,229,163,0.28); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .btn { display: block; width: 100%; padding: 12px 14px; margin-top: 8px; border: 0; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; }
+    .btn-primary { background: #00E5A3; color: #000; }
+    .btn-dark { background: #2a2a32; color: #fff; }
+    #log { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #181818; color: #00E5A3; font-size: 12px; min-height: 36px; }
+  </style>
+</head>
+<body>
+  <span class="badge">OTA HTML5 MICRO-SCREEN</span>
+  <h1>Live Micro-Page Working!</h1>
+  <p>This entire screen was pushed over-the-air from <b>ota-dev/test_micro.html</b> without rebuilding or reinstalling the APK.</p>
+
+  <div class="card">
+    <div style="font-weight:700;font-size:15px;">Test Native App Bridge (SpoticBridge)</div>
+    <button class="btn btn-primary" onclick="testPlay()">Play &ldquo;Blinding Lights&rdquo;</button>
+    <button class="btn btn-dark" onclick="testDownload()">Download &ldquo;Blinding Lights&rdquo; Offline</button>
+    <button class="btn btn-dark" onclick="testPlaylist()">Open Playlist: Today&rsquo;s Top Hits</button>
+    <button class="btn btn-dark" onclick="testDownloads()">Go to Offline Downloads</button>
+  </div>
+
+  <button class="btn btn-dark" style="text-align:center;" onclick="closeSheet()">Close Sheet</button>
+  <div id="log">Ready — tap any button above to test native bridge actions.</div>
+
+  <script>
+    function setLog(msg) {
+      document.getElementById('log').textContent = msg;
+    }
+    function testPlay() {
+      try {
+        SpoticBridge.playTrack('spotify:track:0VjIjW4GlUZAMYd2vXMi3b', 'Blinding Lights');
+        setLog('Sent playTrack() to native player.');
+      } catch (e) { setLog('Bridge error: ' + e); }
+    }
+    function testDownload() {
+      try {
+        SpoticBridge.downloadTrack('spotify:track:0VjIjW4GlUZAMYd2vXMi3b', 'Blinding Lights', 'The Weeknd', '');
+        setLog('Started track download via native OfflineDownloads!');
+      } catch (e) { setLog('Bridge error: ' + e); }
+    }
+    function testPlaylist() {
+      try {
+        SpoticBridge.openUri('spotify:playlist:37i9dQZF1DXcBWIGoYBM5M', "Today's Top Hits");
+      } catch (e) { setLog('Bridge error: ' + e); }
+    }
+    function testDownloads() {
+      try {
+        SpoticBridge.navigate('downloads');
+      } catch (e) { setLog('Bridge error: ' + e); }
+    }
+    function closeSheet() {
+      try { SpoticBridge.close(); } catch (e) {}
+    }
+  </script>
+</body>
+</html>
